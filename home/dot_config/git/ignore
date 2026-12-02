@@ -1,0 +1,48 @@
+# Global gitignore. Git reads ~/.config/git/ignore on its own, no setting needed.
+# Only things that are never part of a project belong here. Project-specific
+# rules go in each repo's own .gitignore.
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Editor and IDE leftovers
+*.swp
+*.swo
+*~
+.idea/
+
+# Compiled output
+*.class
+*.o
+*.so
+*.dll
+*.exe
+hs_err_pid*
+
+# Logs
+*.log
+
+# Dependencies
+node_modules/
+
+# Local environment files (keeps real secrets out, examples are still tracked)
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
+# Claude Code local files
+**/.claude/settings.local.json
+CLAUDE.local.md
