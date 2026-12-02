@@ -1,7 +1,86 @@
 [user]
-    name = {{ .name | quote }}
-    email = {{ .email | quote }}
+	name = {{ .name | quote }}
+	email = {{ .email | quote }}
+
+[github]
+	user = {{ .githubUser | quote }}
+
 [init]
-    defaultBranch = main
+	defaultBranch = main
+
 [pull]
-    rebase = true
+	rebase = true
+
+[push]
+	# First push of a new branch creates the remote branch automatically
+	autoSetupRemote = true
+
+[fetch]
+	# Drop remote-tracking branches that were deleted on the remote
+	prune = true
+
+[merge]
+	# Shows the original text in conflicts, easier to resolve
+	conflictstyle = zdiff3
+
+[alias]
+	a = add --all
+	cl = clone
+
+	# Branches
+	b = branch
+	ba = branch --all
+	ck = checkout
+	ckb = checkout -b
+	ckm = checkout main
+	sw = switch
+	swc = switch --create
+
+	# Commits
+	c = commit
+	cm = commit -m
+	amend = commit --amend --no-edit
+	cp = cherry-pick
+	cpa = cherry-pick --abort
+	cpc = cherry-pick --continue
+
+	# Remotes
+	f = fetch
+	fo = fetch origin
+	fu = fetch upstream
+	ps = push
+	pso = push origin
+	psf = push --force-with-lease
+	pl = pull
+	plo = pull origin
+	plom = pull origin main
+
+	# Merge
+	m = merge
+	ma = merge --abort
+	mc = merge --continue
+
+	# Status and diff
+	s = status
+	ss = status --short
+	sb = status --short --branch
+	d = diff
+	ds = diff --staged
+	unstage = restore --staged
+
+	# Stash
+	sta = stash apply
+	stc = stash clear
+	std = stash drop
+	stl = stash list
+	stp = stash pop
+	sts = stash push
+	stk = stash push --keep-index
+	stw = stash show
+	# Number of stashes
+	st = "!git stash list | wc -l | tr -d ' '"
+
+	# Log
+	gl = log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
+	# Last N commits, default 10: git sl, git sl -5
+	sl = "!f() { git log --pretty=format:'%C(yellow)%h %Creset%s%C(bold blue) [%cn]' ${1--10}; }; f"

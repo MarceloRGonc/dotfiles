@@ -4,8 +4,8 @@ My macOS setup, managed with [chezmoi](https://www.chezmoi.io/). It covers zsh
 (Antidote and Powerlevel10k), git, the Ghostty terminal and the Homebrew apps
 and tools I use.
 
-There are no secrets in this repo. Git name and email are asked for the first
-time you run it, and tokens are read from Bitwarden when needed.
+There are no secrets in this repo. Your git name, email and GitHub username are asked
+for the first time you run it, and tokens are read from Bitwarden when needed.
 
 The files chezmoi installs live in `home/`. A file called `dot_zshrc` ends up
 as `~/.zshrc`, `dot_config/ghostty/config` as `~/.config/ghostty/config`, and
@@ -112,6 +112,24 @@ chezmoi leaves untracked files in that folder alone, so a machine-specific file
 survives `chezmoi apply`. Don't put secret values in either kind. Use `rbw`
 (see below).
 
+## Git
+
+`~/.gitconfig` is generated from `home/dot_gitconfig.tmpl` and contains a set of
+short aliases (`git s` for status, `git ck` for checkout, `git gl` for a log
+graph, `git st` for the number of stashes, and so on). Read the file to see
+them all. It also turns on `pull.rebase`, `push.autoSetupRemote`,
+`fetch.prune` and a clearer conflict style.
+
+The global ignore list is `home/dot_config/git/ignore`, installed to
+`~/.config/git/ignore`. Git reads that path by itself, so nothing needs to be
+configured. It only holds things that are never part of a project (OS files,
+editor leftovers, compiled output, `.env` files). Archives such as `*.jar` and
+`*.zip` are deliberately not in it, because a global rule would also hide files
+projects need, like `gradle-wrapper.jar`.
+
+To override it in one repo, add a `!pattern` line to that repo's `.gitignore`,
+or add a file with `git add -f`.
+
 ## Keeping secrets out of git
 
 Run this once after cloning the repo. It turns on the hooks in `.githooks/`,
@@ -161,7 +179,7 @@ anything from `~/.ssh`, `~/.aws` or `~/.config/gh`.
 - Missing icons in the prompt: the terminal font needs to be JetBrainsMono
   Nerd Font. The Ghostty config already sets it.
 - To redo the prompt, run `p10k configure` and then `chezmoi add ~/.p10k.zsh`.
-- To change the git name or email, edit `~/.config/chezmoi/chezmoi.toml` and
+- To change the git name, email or GitHub username, edit `~/.config/chezmoi/chezmoi.toml` and
   run `chezmoi apply`.
 - Ghostty also reads `~/Library/Application Support/com.mitchellh.ghostty/`,
   and that file wins over `~/.config/ghostty/config`. Remove any conflicting

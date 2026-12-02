@@ -2,6 +2,7 @@ sourceDir = {{ .chezmoi.workingTree | quote }}
 
 {{ $name := promptStringOnce . "name" "Git name" -}}
 {{ $email := promptStringOnce . "email" "Git email" -}}
+{{ $githubUser := promptStringOnce . "githubUser" "GitHub username" -}}
 {{ $dev := promptBoolOnce . "dev" "Install developer tools (Docker, Colima)" true -}}
 {{ $java := promptBoolOnce . "java" "Install Java tooling (SDKMAN and Java extensions for VSCodium)" true -}}
 {{ $media := promptBoolOnce . "media" "Install media apps (IINA, Stremio)" true -}}
@@ -11,6 +12,7 @@ sourceDir = {{ .chezmoi.workingTree | quote }}
 [data]
     name = {{ $name | quote }}
     email = {{ $email | quote }}
+    githubUser = {{ $githubUser | quote }}
     dev = {{ $dev }}
     java = {{ $java }}
     media = {{ $media }}
