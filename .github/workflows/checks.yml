@@ -1,0 +1,52 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: Scan for secrets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks
+        run: |
+          VERSION=8.30.0
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz" | tar xz gitleaks
+          ./gitleaks git --redact --verbose
+
+  templates:
+    name: Render chezmoi templates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install chezmoi
+        run: |
+          sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Init with default answers
+        run: |
+          chezmoi init --source "$GITHUB_WORKSPACE" --promptDefaults \
+            --promptString "Git name=CI" \
+            --promptString "Git email=ci@example.com" \
+            --promptString "GitHub username=ci"
+      - name: Apply (dry run, without install scripts)
+        run: chezmoi apply --dry-run --exclude=scripts
+      - name: Check the install script with the defaults and with every group on
+        run: |
+          render() {
+            chezmoi execute-template --override-data '{"chezmoi":{"os":"darwin"}}' \
+              < home/.chezmoiscripts/run_onchange_before_brew-bundle.sh.tmpl
+          }
+          render > /tmp/install-default.sh
+          shellcheck /tmp/install-default.sh
+          sed -i 's/= false/= true/' "$HOME/.config/chezmoi/chezmoi.toml"
+          render > /tmp/install-all.sh
+          shellcheck /tmp/install-all.sh
