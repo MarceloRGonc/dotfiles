@@ -24,16 +24,16 @@ fi
 "$BREW" bundle --file=/dev/stdin <<'BREWFILE'
 {{- range $g := $groups }}
 {{- $p := index $.packages $g }}
-{{- range $p.taps }}
+{{- range index $p "taps" }}
 tap {{ . | quote }}
 {{- end }}
-{{- range $p.brews }}
+{{- range index $p "brews" }}
 brew {{ . | quote }}{{ if contains "/" . }}, trusted: true{{ end }}
 {{- end }}
-{{- range $p.casks }}
+{{- range index $p "casks" }}
 cask {{ . | quote }}
 {{- end }}
-{{- range $p.vscode }}
+{{- range index $p "vscode" }}
 vscode {{ . | quote }}
 {{- end }}
 {{- end }}
