@@ -1,0 +1,12 @@
+# Built-in theme
+theme = ayu mirage
+
+# Typography (Nerd Font installed via Brewfile)
+font-family = "JetBrainsMono Nerd Font"
+font-size = 14
+
+# Window appearance
+background-opacity = 0.95
+background-blur = true
+window-decoration = true
+

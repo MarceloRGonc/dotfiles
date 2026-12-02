@@ -1,0 +1,89 @@
+# Homebrew packages, split into groups.
+# "core" is installed on every Mac. The other groups are optional: chezmoi
+# asks about each one during `chezmoi init` and remembers the answer.
+# Move a line to another group to change where it gets installed.
+packages:
+  core:
+    taps: []
+    brews:
+      - chezmoi
+      - rbw
+      - pinentry-mac
+      - gitleaks
+      - gh
+      - antidote
+      - coreutils
+    casks:
+      - ghostty
+      - font-jetbrains-mono-nerd-font
+      - bitwarden
+      - brave-browser
+      - coteditor
+      - filen
+      - keka
+      - loop
+      - maccy
+      - vscodium
+    vscode: []
+
+  # Developer tools: containers and editor extensions
+  dev:
+    taps: []
+    brews:
+      - colima
+      - docker
+      - docker-buildx
+      - docker-compose
+    casks: []
+    vscode:
+      - anthropic.claude-code
+
+  # Java: SDKMAN (manages JDKs, Gradle, Maven...) and the VSCodium Java extensions
+  java:
+    taps:
+      - sdkman/tap
+    brews:
+      - sdkman/tap/sdkman-cli
+    casks: []
+    vscode:
+      - redhat.java
+      - vscjava.vscode-gradle
+      - vscjava.vscode-java-debug
+      - vscjava.vscode-java-dependency
+      - vscjava.vscode-java-pack
+      - vscjava.vscode-java-test
+      - vscjava.vscode-maven
+
+  # Media
+  media:
+    taps: []
+    brews: []
+    casks:
+      - iina
+      - stremio
+
+  # VPN and remote access
+  network:
+    taps: []
+    brews: []
+    casks:
+      - tailscale-app
+      - rustdesk
+
+  # NTFS drives
+  ntfs:
+    taps:
+      - gromgit/fuse
+    brews:
+      - gromgit/fuse/ntfs-3g-mac
+    casks:
+      - macfuse
+      - mounty
+    vscode: []
+
+  # Work
+  work:
+    taps: []
+    brews: []
+    casks:
+      - microsoft-teams

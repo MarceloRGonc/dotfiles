@@ -1,0 +1,41 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+set -euo pipefail
+
+BREW=""
+for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+  [ -x "$b" ] && BREW="$b" && break
+done
+if [ -z "$BREW" ]; then
+  echo "Install Homebrew first: https://brew.sh" >&2
+  exit 1
+fi
+
+# chezmoi reruns this script whenever the list below changes
+# (a package added or removed, or a group switched on or off).
+{{- $groups := list "core" }}
+{{- if .dev }}{{ $groups = append $groups "dev" }}{{ end }}
+{{- if .java }}{{ $groups = append $groups "java" }}{{ end }}
+{{- if .media }}{{ $groups = append $groups "media" }}{{ end }}
+{{- if .network }}{{ $groups = append $groups "network" }}{{ end }}
+{{- if .ntfs }}{{ $groups = append $groups "ntfs" }}{{ end }}
+{{- if .work }}{{ $groups = append $groups "work" }}{{ end }}
+
+"$BREW" bundle --file=/dev/stdin <<'BREWFILE'
+{{- range $g := $groups }}
+{{- $p := index $.packages $g }}
+{{- range $p.taps }}
+tap {{ . | quote }}
+{{- end }}
+{{- range $p.brews }}
+brew {{ . | quote }}{{ if contains "/" . }}, trusted: true{{ end }}
+{{- end }}
+{{- range $p.casks }}
+cask {{ . | quote }}
+{{- end }}
+{{- range $p.vscode }}
+vscode {{ . | quote }}
+{{- end }}
+{{- end }}
+BREWFILE
+{{ end -}}

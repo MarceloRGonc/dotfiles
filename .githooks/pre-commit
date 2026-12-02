@@ -1,0 +1,8 @@
+#!/bin/sh
+# Blocks commits that contain secrets. Enabled with:
+#   git config core.hooksPath .githooks
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "gitleaks is not installed (brew install gitleaks), commit blocked." >&2
+  exit 1
+fi
+exec gitleaks git --pre-commit --staged --redact --verbose

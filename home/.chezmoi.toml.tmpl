@@ -1,0 +1,19 @@
+sourceDir = {{ .chezmoi.workingTree | quote }}
+
+{{ $name := promptStringOnce . "name" "Git name" -}}
+{{ $email := promptStringOnce . "email" "Git email" -}}
+{{ $dev := promptBoolOnce . "dev" "Install developer tools (Docker, Colima)" true -}}
+{{ $java := promptBoolOnce . "java" "Install Java tooling (SDKMAN and Java extensions for VSCodium)" true -}}
+{{ $media := promptBoolOnce . "media" "Install media apps (IINA, Stremio)" true -}}
+{{ $network := promptBoolOnce . "network" "Install VPN and remote access (Tailscale, RustDesk)" true -}}
+{{ $ntfs := promptBoolOnce . "ntfs" "Install NTFS drive support (macFUSE, Mounty)" false -}}
+{{ $work := promptBoolOnce . "work" "Install work apps (Microsoft Teams)" false }}
+[data]
+    name = {{ $name | quote }}
+    email = {{ $email | quote }}
+    dev = {{ $dev }}
+    java = {{ $java }}
+    media = {{ $media }}
+    network = {{ $network }}
+    ntfs = {{ $ntfs }}
+    work = {{ $work }}
