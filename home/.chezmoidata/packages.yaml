@@ -54,6 +54,14 @@ packages:
       - vscjava.vscode-java-test
       - vscjava.vscode-maven
 
+  # Node.js
+  node:
+    taps: []
+    brews:
+      - fnm
+    casks: []
+    vscode: []
+
   # Media
   media:
     vscode: []
