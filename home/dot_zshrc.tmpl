@@ -29,6 +29,12 @@ zstyle ':completion:*' list-colors ""
 export SDKMAN_DIR=$(brew --prefix sdkman-cli)/libexec
 [[ -s "${SDKMAN_DIR}/bin/sdkman-init.sh" ]] && source "${SDKMAN_DIR}/bin/sdkman-init.sh"
 {{ end }}
+
+{{ if .node -}}
+# fnm, Node version manager (installed with the "node" package group)
+command -v fnm >/dev/null && eval "$(fnm env --use-on-cd --shell zsh)"
+{{ end }}
+
 # Load every *.zsh file in ~/.config/zsh (aliases, functions, secrets helpers),
 # in alphabetical order. Files that are not tracked in this repo are loaded too.
 for f in ~/.config/zsh/*.zsh(N); do

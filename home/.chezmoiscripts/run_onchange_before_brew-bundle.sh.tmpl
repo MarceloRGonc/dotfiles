@@ -16,6 +16,7 @@ fi
 {{- $groups := list "core" }}
 {{- if .dev }}{{ $groups = append $groups "dev" }}{{ end }}
 {{- if .java }}{{ $groups = append $groups "java" }}{{ end }}
+{{- if .node }}{{ $groups = append $groups "node" }}{{ end }}
 {{- if .media }}{{ $groups = append $groups "media" }}{{ end }}
 {{- if .network }}{{ $groups = append $groups "network" }}{{ end }}
 {{- if .ntfs }}{{ $groups = append $groups "ntfs" }}{{ end }}
