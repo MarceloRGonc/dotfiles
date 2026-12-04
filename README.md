@@ -1,11 +1,12 @@
 # dotfiles
 
 My macOS setup, managed with [chezmoi](https://www.chezmoi.io/). It covers zsh
-(Antidote and Powerlevel10k), git, the Ghostty terminal and the Homebrew apps
-and tools I use.
+(Antidote, Powerlevel10k and a few plugins), git, the Ghostty terminal and the
+Homebrew apps and tools I use.
 
-There are no secrets in this repo. Your git name, email and GitHub username are asked
-for the first time you run it, and tokens are read from Bitwarden when needed.
+There are no secrets in this repo. Your git name, email and GitHub username are
+asked for the first time you run it, and tokens are read from Bitwarden when
+needed.
 
 The files chezmoi installs live in `home/`. A file called `dot_zshrc` ends up
 as `~/.zshrc`, `dot_config/ghostty/config` as `~/.config/ghostty/config`, and
@@ -21,19 +22,23 @@ brew install chezmoi
 chezmoi init --apply YOUR_GITHUB_USER/dotfiles
 ```
 
-It asks for your git name and email and which optional package groups you want
-(see below), copies the files into place and installs the packages. Open a new
-terminal window when it finishes.
+It asks for your git name, email and GitHub username, and which optional
+package groups you want (see below). Then it copies the files into place and
+installs the packages. Open a new terminal window when it finishes. The first
+start is slower because the zsh plugins are downloaded, and Powerlevel10k may
+print a one-time warning about it (see the end of this file).
+
 If the repo is private, run `brew install gh && gh auth login` before the last
 command.
 
 ## Trying it on a Mac that is already set up
 
 Applying overwrites `~/.zshrc`, `~/.zprofile`, `~/.zsh_plugins.txt`,
-`~/.p10k.zsh`, `~/.gitconfig` and the Ghostty config, so keep a copy first:
+`~/.zsh_plugins_late.txt`, `~/.p10k.zsh`, `~/.gitconfig` and the Ghostty config,
+so keep a copy first:
 
 ```sh
-for f in .zshrc .zprofile .zsh_plugins.txt .p10k.zsh .gitconfig .config/ghostty/config; do
+for f in .zshrc .zprofile .zsh_plugins.txt .zsh_plugins_late.txt .p10k.zsh .gitconfig .config/ghostty/config; do
   [ -f ~/$f ] && cp ~/$f ~/$f.bak
 done
 ```
@@ -64,9 +69,9 @@ A few other commands you'll use:
 ## Choosing what gets installed
 
 Packages are listed in `home/.chezmoidata/packages.yaml`, split into groups.
-`core` goes on every Mac. The others are optional (developer tools, Java, media,
-VPN and remote access, NTFS support, work apps), and `chezmoi init` asks
-about each one on a new machine. Your answers are saved in
+`core` goes on every Mac. The others are optional (developer tools, Java,
+Node.js, Kubernetes, media, VPN and remote access, NTFS support, work apps),
+and `chezmoi init` asks about each one on a new machine. Your answers are saved in
 `~/.config/chezmoi/chezmoi.toml`.
 
 To change the answers on a machine, either edit the `true`/`false` values in
@@ -111,6 +116,58 @@ Whether a file is shared across Macs depends on where you create it:
 chezmoi leaves untracked files in that folder alone, so a machine-specific file
 survives `chezmoi apply`. Don't put secret values in either kind. Use `rbw`
 (see below).
+
+## Docker and Kubernetes
+
+Docker runs on [Colima](https://github.com/abiosoft/colima) (part of the `dev`
+group). The helpers live in `home/dot_config/zsh/general-alias.zsh`:
+
+- `docker-start` starts Colima if it is not running. CPU, memory and disk can
+  be overridden, for example `COLIMA_CPU=4 docker-start`.
+- `docker-start --kubernetes` starts Colima with a local Kubernetes cluster
+  (k3s). It only applies when Colima starts, so run `colima stop` first if it
+  is already running.
+- `docker-clean` removes unused containers, images, build cache and volumes. It
+  asks for confirmation first and shows the disk usage before and after.
+- `lazydocker` is a terminal UI to inspect containers, logs and volumes.
+
+The `kubernetes` group installs `kubectl`, `k9s` (a terminal UI, like
+lazydocker) and Helm. To check that the cluster works:
+
+```sh
+docker-start --kubernetes
+kubectl config current-context   # should print "colima"
+kubectl get nodes
+k9s
+```
+
+If Colima runs out of disk space, check where it went with `docker system df -v`
+and `colima list`. The disk can be increased but not shrunk:
+`colima stop && COLIMA_DISK=100 docker-start`.
+
+## Zsh plugins
+
+Plugins are managed with [Antidote](https://antidote.sh/) and split into two
+lists, because some of them have to load after zsh's completion system starts:
+
+- `~/.zsh_plugins.txt` holds what loads before it: the Powerlevel10k theme and
+  `zsh-completions`.
+- `~/.zsh_plugins_late.txt` holds what loads after it: `fzf-tab`,
+  `zsh-autosuggestions`, `zsh-history-substring-search` and
+  `zsh-syntax-highlighting`. Keep `zsh-syntax-highlighting` last in this file.
+
+To add a plugin, put its `user/repo` line in the right file in `home/`, run
+`chezmoi apply` and open a new terminal. If a plugin does not show up,
+delete the generated files so Antidote rebuilds them:
+
+```sh
+rm -f ~/.zsh_plugins.zsh ~/.zsh_plugins_late.zsh
+exec zsh
+```
+
+Also set up in the `.zshrc`: `fzf` and `zoxide` (`z <part-of-a-folder-name>`
+jumps to a folder you have visited before), and `fnm` when the `node` group is
+on.
 
 ## Git
 
@@ -179,8 +236,14 @@ anything from `~/.ssh`, `~/.aws` or `~/.config/gh`.
 - Missing icons in the prompt: the terminal font needs to be JetBrainsMono
   Nerd Font. The Ghostty config already sets it.
 - To redo the prompt, run `p10k configure` and then `chezmoi add ~/.p10k.zsh`.
-- To change the git name, email or GitHub username, edit `~/.config/chezmoi/chezmoi.toml` and
-  run `chezmoi apply`.
+- To change the git name, email or GitHub username, edit
+  `~/.config/chezmoi/chezmoi.toml` and run `chezmoi apply`.
+- Powerlevel10k warns about "console output during zsh initialization" the
+  first time after a plugin is added. Antidote prints a line while it downloads
+  the plugin. Open a new terminal and it is gone.
+- Running `chezmoi diff` fails with `map has no entry for key`: a new question
+  was added to `.chezmoi.toml.tmpl` that this Mac has not answered yet. Run
+  `chezmoi init` once.
 - Ghostty also reads `~/Library/Application Support/com.mitchellh.ghostty/`,
   and that file wins over `~/.config/ghostty/config`. Remove any conflicting
   options there.

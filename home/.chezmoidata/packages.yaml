@@ -13,6 +13,8 @@ packages:
       - gh
       - antidote
       - coreutils
+      - fzf
+      - zoxide
     casks:
       - ghostty
       - font-jetbrains-mono-nerd-font
@@ -34,6 +36,7 @@ packages:
       - docker
       - docker-buildx
       - docker-compose
+      - lazydocker
     casks: []
     vscode:
       - anthropic.claude-code
@@ -59,6 +62,16 @@ packages:
     taps: []
     brews:
       - fnm
+    casks: []
+    vscode: []
+
+  # Kubernetes
+  kubernetes:
+    taps: []
+    brews:
+      - kubernetes-cli
+      - k9s
+      - helm
     casks: []
     vscode: []
 

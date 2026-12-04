@@ -1,4 +1,5 @@
 alias g="git"
+alias code="codium"
 
 function dotfiles() {
     cd ~/dotfiles
@@ -8,18 +9,46 @@ function repos() {
     cd ~/Documents/code
 }
 
+# docker-start               starts Colima
+# docker-start --kubernetes  starts Colima with a local Kubernetes cluster (k3s)
 function docker-start() {
-    colima start --profile default --activate --arch aarch64 --cpu 6 --disk 60 --memory 16 --mount ${HOME}:w --mount-inotify --ssh-agent --vm-type vz --vz-rosetta --verbose
-    # --kubernetes 
-    docker rm -f portainer
+  if colima status >/dev/null 2>&1; then
+    echo "Colima is already running."
+    return 0
+  fi
 
-    docker run -d -p 8001:8000 -p 9443:9443  -e ADMIN_USERNAME=admin -e ADMIN_PASSWORD=yourSecurePassword --name portainer --restart=always -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data portainer/portainer-ce:latest
+  local extra=()
+  [[ "$1" == "--kubernetes" ]] && extra+=(--kubernetes)
+
+  colima start \
+    --arch aarch64 \
+    --cpu "${COLIMA_CPU:-6}" \
+    --memory "${COLIMA_MEMORY:-16}" \
+    --disk "${COLIMA_DISK:-60}" \
+    --vm-type vz --vz-rosetta \
+    --mount "${HOME}:w" --mount-inotify \
+    --ssh-agent \
+    "${extra[@]}"
 }
 
-function docker-clean(){
-    echo y | docker system prune -a
+# Frees the disk space Docker uses: stopped containers, unused networks, unused
+# images, build cache and unused volumes (their data is lost).
+function docker-clean() {
+  echo "Before:"
+  docker system df
+  echo
+  echo "This removes stopped containers, unused networks, all unused images,"
+  echo "the build cache and unused volumes. Volume data is lost."
+  read -q "reply?Continue? [y/N] " || { echo; return 1; }
+  echo
 
-    echo y | docker volume prune -a
+  docker system prune --all --force
+  docker builder prune --all --force
+  docker volume prune --all --force
+
+  echo
+  echo "After:"
+  docker system df
 }
 
 function killport() {
